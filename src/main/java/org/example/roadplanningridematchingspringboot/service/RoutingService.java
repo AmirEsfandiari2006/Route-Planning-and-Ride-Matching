@@ -41,11 +41,35 @@ public class RoutingService {
     }
 
     public Node findNearestNode(List<Node> nodes, double x, double y) {
-        return nodes.stream()
-                .min(Comparator
-                        .comparingDouble((Node n) -> Math.hypot(n.getX() - x, n.getY() - y))
-                        .thenComparing(Node::getId)) // Alphabetical tie-breaker
-                .orElseThrow(() -> new IllegalStateException("No nodes available"));
+
+        if (nodes.isEmpty()) {
+            throw new IllegalStateException("No nodes available");
+        }
+
+        Node nearest = nodes.get(0);
+        double minDistance = Math.hypot(
+                nearest.getX() - x,
+                nearest.getY() - y
+        );
+
+        for (int i = 1; i < nodes.size(); i++) {
+            Node current = nodes.get(i);
+
+            double distance = Math.hypot(
+                    current.getX() - x,
+                    current.getY() - y
+            );
+
+            if (distance < minDistance ||
+                    (distance == minDistance &&
+                            current.getId().compareTo(nearest.getId()) < 0)) {
+
+                nearest = current;
+                minDistance = distance;
+            }
+        }
+
+        return nearest;
     }
 
     public RouteResponse findShortestPath(String fromId, String toId, List<Edge> edges, boolean byTime) {
@@ -54,7 +78,7 @@ public class RoutingService {
         }
 
         // Build adjacency list
-        Map<String, List<Edge>> adj = new HashMap<>();
+        HashMap<String, List<Edge>> adj = new HashMap<>();
         for (Edge e : edges) {
             adj.computeIfAbsent(e.getFromId(), k -> new ArrayList<>()).add(e);
         }
@@ -62,8 +86,8 @@ public class RoutingService {
         // Dijkstra
         record NodeCost(String nodeId, double cost) {}
 
-        Map<String, Double> bestCost = new HashMap<>();
-        Map<String, Edge> prevEdge = new HashMap<>();
+        HashMap<String, Double> bestCost = new HashMap<>();
+        HashMap<String, Edge> prevEdge = new HashMap<>();
         PriorityQueue<NodeCost> pq = new PriorityQueue<>(Comparator.comparingDouble(NodeCost::cost));
 
         bestCost.put(fromId, 0.0);

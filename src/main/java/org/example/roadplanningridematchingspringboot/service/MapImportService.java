@@ -23,7 +23,7 @@ public class MapImportService {
     private final EdgeRepository edgeRepository;
     private final ObjectMapper objectMapper;
 
-    // Constructor Injection: Spring automatically provides these beans
+    // Constructor Injection
     public MapImportService(NodeRepository nodeRepository,
                             EdgeRepository edgeRepository,
                             ObjectMapper objectMapper) {
